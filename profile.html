@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>绿动充 - 个人中心</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+        .bottom-nav-active { color: #10B981; }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- 背景层 -->
+<div class="h-48 bg-emerald-500 absolute top-0 left-0 right-0 z-0">
+<div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 20px 20px;"></div>
+</div>
+<div class="flex-1 overflow-y-auto px-6 relative z-10 pb-24">
+<!-- 头部：个人信息 -->
+<div class="pt-16 pb-6 flex items-center gap-4">
+<div class="w-16 h-16 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white">
+<img alt="Avatar" class="w-full h-full object-cover" src="https://modao.cc/agent-py/media/generated_images/2026-04-18/74eef39d98bb410c92fa9dd424c976a0.jpg"/>
+</div>
+<div>
+<h2 class="text-xl font-black text-white">李铭 <span class="text-xs font-normal bg-black/20 px-2 py-0.5 rounded-full ml-1">钻石会员</span></h2>
+<p class="text-xs text-white/80 mt-1">ID: 8829-1029 | 2026年04月18日 加入</p>
+</div>
+<button class="ml-auto w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-white">
+<iconify-icon class="text-xl" icon="mdi:cog-outline"></iconify-icon>
+</button>
+</div>
+<!-- 环保贡献卡片 -->
+<div class="bg-white rounded-[32px] p-6 shadow-xl shadow-emerald-900/5 mb-6 border border-emerald-50">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">我的碳中和足迹</h3>
+<div class="text-3xl font-black text-emerald-500 mt-1">128.5 <span class="text-sm font-bold">kg</span></div>
+</div>
+<div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center">
+<iconify-icon class="text-2xl text-emerald-500" icon="mdi:leaf"></iconify-icon>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 border-t border-gray-50 pt-4">
+<div class="flex flex-col gap-1">
+<span class="text-[10px] text-gray-400">已累计种植</span>
+<div class="flex items-center gap-1 font-bold text-gray-800">
+<iconify-icon class="text-emerald-400" icon="mdi:tree"></iconify-icon>
+                            7.2 棵云杉
+                        </div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-[10px] text-gray-400">减少石油消耗</span>
+<div class="flex items-center gap-1 font-bold text-gray-800">
+<iconify-icon class="text-blue-400" icon="mdi:gas-station"></iconify-icon>
+                            54.0 升
+                        </div>
+</div>
+</div>
+</div>
+<!-- 资产快捷栏 -->
+<div class="flex justify-around bg-gray-50 rounded-3xl p-4 mb-6">
+<div class="text-center">
+<div class="text-lg font-bold text-gray-800">¥ 1,280</div>
+<div class="text-[10px] text-gray-400">钱包余额</div>
+</div>
+<div class="w-px h-8 bg-gray-200"></div>
+<div class="text-center">
+<div class="text-lg font-bold text-gray-800">12 张</div>
+<div class="text-[10px] text-gray-400">权益优惠</div>
+</div>
+<div class="w-px h-8 bg-gray-200"></div>
+<div class="text-center">
+<div class="text-lg font-bold text-gray-800">2,485</div>
+<div class="text-[10px] text-gray-400">我的积分</div>
+</div>
+</div>
+<!-- 活动推荐轮播（无白色背景，纤细紧凑） -->
+<div class="mb-4">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-bold text-gray-500 tracking-wide">推荐活动</span>
+<span class="text-[10px] text-emerald-500 font-medium">查看更多</span>
+</div>
+<div class="flex gap-3 overflow-x-auto scroll-smooth pb-1 -mx-2 px-2" style="scrollbar-width: none;">
+<div class="flex-shrink-0 w-[240px] bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-2xl p-3 flex items-center gap-3 shadow-sm cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-10 h-10 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-xl text-white" icon="mdi:flash"></iconify-icon>
+</div>
+<div class="min-w-0">
+<div class="text-xs font-bold text-white truncate">充电满减优惠</div>
+<div class="text-[10px] text-emerald-100 mt-0.5">满50减15 · 限今日</div>
+</div>
+</div>
+<div class="flex-shrink-0 w-[200px] bg-gradient-to-br from-emerald-300 to-emerald-500 rounded-2xl p-3 flex items-center gap-3 shadow-sm cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-10 h-10 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-xl text-white" icon="mdi:gift"></iconify-icon>
+</div>
+<div class="min-w-0">
+<div class="text-xs font-bold text-white truncate">新客专享礼包</div>
+<div class="text-[10px] text-emerald-100 mt-0.5">免费领 200 积分</div>
+</div>
+</div>
+<div class="flex-shrink-0 w-[200px] bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl p-3 flex items-center gap-3 shadow-sm cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-10 h-10 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-xl text-white" icon="mdi:leaf"></iconify-icon>
+</div>
+<div class="min-w-0">
+<div class="text-xs font-bold text-white truncate">绿色出行挑战</div>
+<div class="text-[10px] text-emerald-100 mt-0.5">累积3次赢勋章</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 菜单列表 -->
+<div class="space-y-2">
+<div class="bg-white rounded-2xl p-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer">
+<div class="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center">
+<iconify-icon class="text-xl" icon="mdi:receipt-text-outline"></iconify-icon>
+</div>
+<span class="text-sm font-bold text-gray-700">充值订单记录</span>
+<iconify-icon class="ml-auto text-gray-400" icon="mdi:chevron-right"></iconify-icon>
+</div>
+<div class="bg-white rounded-2xl p-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer" onclick="window.location.href='my-vehicles.html'">
+<div class="w-10 h-10 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 01-2-2V9a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2M5 17l2 3h2l-2-3M19 17l-2 3h-2l2-3"></path><circle cx="8" cy="13" r="1.5"></circle><circle cx="16" cy="13" r="1.5"></circle></svg>
+</div>
+<span class="text-sm font-bold text-gray-700">我的车辆</span>
+<span class="text-xs text-gray-400 font-medium ml-auto">2辆</span>
+<iconify-icon class="text-gray-400" icon="mdi:chevron-right"></iconify-icon>
+</div>
+<div class="bg-white rounded-2xl p-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer">
+<div class="w-10 h-10 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center">
+<iconify-icon class="text-xl" icon="mdi:shield-check-outline"></iconify-icon>
+</div>
+<span class="text-sm font-bold text-gray-700">商圈会员中心</span>
+<span class="bg-red-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full">新权益</span>
+<iconify-icon class="ml-auto text-gray-400" icon="mdi:chevron-right"></iconify-icon>
+</div>
+<div class="bg-white rounded-2xl p-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer">
+<div class="w-10 h-10 bg-purple-50 text-purple-500 rounded-xl flex items-center justify-center">
+<iconify-icon class="text-xl" icon="mdi:headphones"></iconify-icon>
+</div>
+<span class="text-sm font-bold text-gray-700">在线客服支持</span>
+<iconify-icon class="ml-auto text-gray-400" icon="mdi:chevron-right"></iconify-icon>
+</div>
+</div>
+<!-- 退出登录 -->
+<button class="w-full mt-8 py-4 text-sm font-bold text-red-400 bg-red-50 rounded-2xl mb-8" onclick="window.location.href='index.html'">退出登录</button>
+</div>
+<!-- 底部导航栏 -->
+<div class="h-20 bg-white border-t border-gray-100 flex items-center justify-around px-2 z-20 shrink-0">
+<a class="flex flex-col items-center gap-1 text-gray-400" href="home.html">
+<iconify-icon class="text-2xl" icon="mdi:map-search"></iconify-icon>
+<span class="text-[10px]">充电服务</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-400" href="lifestyle.html">
+<iconify-icon class="text-2xl" icon="mdi:compass-outline"></iconify-icon>
+<span class="text-[10px]">周边生活</span>
+</a>
+<a class="flex flex-col items-center gap-1 -mt-8" href="charging.html">
+<div class="w-14 h-14 bg-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center">
+<iconify-icon class="text-2xl text-white" icon="mdi:lightning-bolt"></iconify-icon>
+</div>
+<span class="text-[10px] text-emerald-500 font-bold mt-1">充电中</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-400 relative" href="notifications.html">
+<iconify-icon class="text-2xl" icon="mdi:bell-outline"></iconify-icon>
+<span class="text-[10px]">消息通知</span>
+<span class="absolute top-0 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</a>
+<a class="flex flex-col items-center gap-1 bottom-nav-active" href="profile.html">
+<iconify-icon class="text-2xl" icon="mdi:account"></iconify-icon>
+<span class="text-[10px]">个人中心</span>
+</a>
+</div>
+<div class="h-1.5 w-32 bg-gray-200 mx-auto mb-2 rounded-full shrink-0"></div>
+</div>
+</body>
+</html>

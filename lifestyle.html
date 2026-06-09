@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>绿动充 - 周边生活</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+        .bottom-nav-active { color: #10B981; }
+        .tab-active {
+            background: #10B981;
+            color: white;
+        }
+        .tab-inactive {
+            background: #F3F4F6;
+            color: #6B7280;
+        }
+        .post-card {
+            transition: transform 0.15s ease;
+        }
+        .post-card:active {
+            transform: scale(0.98);
+        }
+        .fab-btn {
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .fab-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+        /* 帖子图片渐变占位 */
+        .post-img-gradient-1 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .post-img-gradient-2 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .post-img-gradient-3 { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+        .post-img-gradient-4 { background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%); }
+        .post-img-gradient-5 { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+        .post-img-gradient-6 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+        .post-img-gradient-7 { background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%); }
+        .post-img-gradient-8 { background: linear-gradient(135deg, #fddb92 0%, #d1fdff 100%); }
+        /* 休闲娱乐商家图片渐变 */
+        .leisure-gradient-1 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .leisure-gradient-2 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+        .leisure-gradient-3 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .leisure-gradient-4 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        /* 推荐帖子图片渐变 */
+        .rec-gradient-1 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .rec-gradient-2 { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+        .rec-gradient-3 { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+        .rec-gradient-4 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+        /* 地图样式 */
+        .map-bg {
+            background-color: #f0f2f5;
+            background-image: 
+                linear-gradient(90deg, #fff 2px, transparent 2px),
+                linear-gradient(#fff 2px, transparent 2px);
+            background-size: 100px 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        .map-road {
+            position: absolute;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        .map-block {
+            position: absolute;
+            background: #e5e7eb;
+            border-radius: 8px;
+        }
+        /* 平滑滚动 */
+        .scroll-smooth { scroll-behavior: smooth; }
+        /* Toast 提示 */
+        .toast-tip {
+            animation: toastFadeIn 0.3s ease, toastFadeOut 0.3s ease 1.7s forwards;
+        }
+        @keyframes toastFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes toastFadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- 修改1：地图查看周边美食模块（搜索栏上方，页面最顶部） -->
+<div class="map-bg w-full h-[170px] relative shrink-0">
+<!-- 模拟地图道路 -->
+<div class="map-road w-full h-10 top-1/3 left-0"></div>
+<div class="map-road w-10 h-full top-0 left-1/3"></div>
+<div class="map-road w-10 h-full top-0 right-1/4"></div>
+<!-- 模拟建筑区块 -->
+<div class="map-block w-16 h-20 top-3 left-4"></div>
+<div class="map-block w-20 h-14 top-3 right-4"></div>
+<div class="map-block w-14 h-16 bottom-8 left-12"></div>
+<div class="map-block w-16 h-12 bottom-6 right-10"></div>
+<!-- 美食标记点 📍 -->
+<div class="absolute top-6 left-1/2 z-10">
+<span class="text-xl">📍</span>
+</div>
+<div class="absolute top-14 right-12 z-10">
+<span class="text-xl">📍</span>
+</div>
+<div class="absolute top-20 left-8 z-10">
+<span class="text-xl">📍</span>
+</div>
+<div class="absolute bottom-10 right-20 z-10">
+<span class="text-xl">📍</span>
+</div>
+<div class="absolute top-2/4 left-3/4 z-10">
+<span class="text-xl">📍</span>
+</div>
+<!-- 左上角"附近美食"标题 -->
+<div class="absolute top-3 left-4 z-10">
+<span class="bg-white/80 backdrop-blur text-xs font-bold text-gray-800 px-3 py-1 rounded-full shadow-sm">🍽️ 附近美食</span>
+</div>
+<!-- 底部半透明卡片条 -->
+<div class="absolute bottom-0 left-0 right-0 z-10">
+<div class="bg-white/85 backdrop-blur mx-3 mb-3 rounded-xl px-4 py-2.5 flex items-center justify-between shadow-sm border border-white/50" onclick="window.location.href='nearby-food.html'" style="cursor: pointer;">
+<span class="text-sm font-bold text-gray-700">查看周边美食</span>
+<span class="text-emerald-500 text-lg font-bold">›</span>
+</div>
+</div>
+</div>
+<!-- 顶部 -->
+<div class="px-6 pt-4 pb-4 flex justify-between items-center">
+<div>
+<h1 class="text-2xl font-black text-gray-800">悦享充电时光</h1>
+<p class="text-xs text-gray-400">当前位置：上海万象城 L1层</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+<iconify-icon class="text-xl text-gray-800" icon="mdi:magnify"></iconify-icon>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto px-6 space-y-6 pb-24 scroll-smooth" id="contentScroll">
+<!-- 优惠Banner -->
+<div class="w-full h-32 rounded-3xl bg-gradient-to-r from-emerald-400 to-emerald-600 p-6 relative overflow-hidden flex flex-col justify-center">
+<iconify-icon class="absolute right-[-10px] bottom-[-10px] text-8xl text-white/20" icon="mdi:gift-outline"></iconify-icon>
+<h3 class="text-white font-bold text-lg relative z-10">充电满30分钟</h3>
+<p class="text-emerald-100 text-sm relative z-10">解锁 Manner 咖啡 8.5 折限时优惠</p>
+<div class="mt-3 flex gap-2">
+<span class="bg-white/20 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white">#高端商圈专享</span>
+<span class="bg-white/20 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white">#会员权益</span>
+</div>
+</div>
+<!-- 修改3：社区推荐模块（优惠卡片下方） -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-bold text-gray-800">🔥 社区热帖推荐</h3>
+<span class="text-xs text-emerald-500 font-bold" onclick="alert('查看更多')" style="cursor: pointer;">查看更多 ›</span>
+</div>
+<div class="w-full h-px bg-gray-100 mb-4"></div>
+<!-- 2列网格布局 -->
+<div class="grid grid-cols-2 gap-3">
+<!-- 帖子1：🍰 日式甜品 -->
+<div class="post-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" onclick="window.location.href='food-share.html'" style="cursor: pointer;">
+<div class="w-full aspect-[4/3] rec-gradient-1 flex items-center justify-center">
+<span class="text-4xl">🍰</span>
+</div>
+<div class="p-3">
+<p class="text-xs font-bold text-gray-800 truncate">发现一家隐藏的日式甜品店</p>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-center gap-1">
+<div class="w-5 h-5 rounded-full bg-emerald-400 flex items-center justify-center text-white text-[8px] font-bold">吃</div>
+<span class="text-[9px] text-gray-500">吃货小C</span>
+</div>
+<span class="text-[9px] text-gray-400 flex items-center gap-0.5">❤️ 128</span>
+</div>
+</div>
+</div>
+<!-- 帖子2：🥑 Brunch -->
+<div class="post-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" onclick="window.location.href='food-share.html'" style="cursor: pointer;">
+<div class="w-full aspect-[4/3] rec-gradient-2 flex items-center justify-center">
+<span class="text-4xl">🥑</span>
+</div>
+<div class="p-3">
+<p class="text-xs font-bold text-gray-800 truncate">这家Brunch真的绝了</p>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-center gap-1">
+<div class="w-5 h-5 rounded-full bg-amber-400 flex items-center justify-center text-white text-[8px] font-bold">美</div>
+<span class="text-[9px] text-gray-500">美食猎人</span>
+</div>
+<span class="text-[9px] text-gray-400 flex items-center gap-0.5">❤️ 256</span>
+</div>
+</div>
+</div>
+<!-- 帖子3：🎨 艺术展 -->
+<div class="post-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" onclick="alert('查看帖子详情')" style="cursor: pointer;">
+<div class="w-full aspect-[4/3] rec-gradient-3 flex items-center justify-center">
+<span class="text-4xl">🎨</span>
+</div>
+<div class="p-3">
+<p class="text-xs font-bold text-gray-800 truncate">新开的艺术展打卡</p>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-center gap-1">
+<div class="w-5 h-5 rounded-full bg-violet-400 flex items-center justify-center text-white text-[8px] font-bold">文</div>
+<span class="text-[9px] text-gray-500">文艺青年</span>
+</div>
+<span class="text-[9px] text-gray-400 flex items-center gap-0.5">❤️ 145</span>
+</div>
+</div>
+</div>
+<!-- 帖子4：🏮 居酒屋 -->
+<div class="post-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" onclick="alert('查看帖子详情')" style="cursor: pointer;">
+<div class="w-full aspect-[4/3] rec-gradient-4 flex items-center justify-center">
+<span class="text-4xl">🏮</span>
+</div>
+<div class="p-3">
+<p class="text-xs font-bold text-gray-800 truncate">深夜食堂居酒屋</p>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-center gap-1">
+<div class="w-5 h-5 rounded-full bg-indigo-400 flex items-center justify-center text-white text-[8px] font-bold">夜</div>
+<span class="text-[9px] text-gray-500">夜猫子</span>
+</div>
+<span class="text-[9px] text-gray-400 flex items-center gap-0.5">❤️ 92</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 分类 -->
+<div class="flex justify-between">
+<div class="flex flex-col items-center gap-2">
+<div class="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center">
+<iconify-icon class="text-2xl text-orange-500" icon="mdi:coffee"></iconify-icon>
+</div>
+<span class="text-[10px] font-bold text-gray-600">饮品下午茶</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center">
+<iconify-icon class="text-2xl text-blue-500" icon="mdi:silverware-fork-knife"></iconify-icon>
+</div>
+<span class="text-[10px] font-bold text-gray-600">精致餐饮</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center">
+<iconify-icon class="text-2xl text-purple-500" icon="mdi:movie-open"></iconify-icon>
+</div>
+<span class="text-[10px] font-bold text-gray-600">休闲影院</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-12 h-12 bg-pink-50 rounded-2xl flex items-center justify-center">
+<iconify-icon class="text-2xl text-pink-500" icon="mdi:spa"></iconify-icon>
+</div>
+<span class="text-[10px] font-bold text-gray-600">美容SPA</span>
+</div>
+</div>
+<!-- 横向分类标签 -->
+<div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" id="categoryTabs" style="-webkit-overflow-scrolling: touch; scrollbar-width: none;">
+<button class="tab-active text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="all" onclick="switchCategory('all')">全部</button>
+<button class="tab-inactive text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="milk-tea" onclick="switchCategory('milk-tea')">奶茶</button>
+<button class="tab-inactive text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="coffee" onclick="switchCategory('coffee')">咖啡</button>
+<button class="tab-inactive text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="dessert" onclick="switchCategory('dessert')">甜品</button>
+<button class="tab-inactive text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="rest" onclick="switchCategory('rest')">休息区</button>
+<!-- 修改2：新增休闲娱乐标签 -->
+<button class="tab-inactive text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="leisure" onclick="switchCategory('leisure')">休闲娱乐</button>
+<button class="tab-inactive text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" data-tab="community" onclick="switchCategory('community')">社区</button>
+</div>
+<!-- 商户列表（全部/奶茶/咖啡/甜品/休息区） -->
+<div class="space-y-4" id="merchantContent">
+<h3 class="font-bold text-gray-800">附近权益推荐</h3>
+<!-- 卡片 1 -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4">
+<img alt="Manner coffee shop located in Shanghai万象城" class="w-20 h-20 rounded-2xl object-cover" src="https://modao.cc/agent-py/media/generated_images/2026-05-29/8837b55063394bebb424ab0723cfd2e4.jpg"/>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">Manner Coffee</h4>
+<span class="text-[10px] text-emerald-500 font-bold bg-emerald-50 px-2 py-0.5 rounded">充电特惠</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 L1-102 | 距您 150m</p>
+<div class="mt-3 flex items-center justify-between">
+<div class="text-[10px] text-orange-500 font-bold">全单 8.5 折起</div>
+<button class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">查看详情</button>
+</div>
+</div>
+</div>
+<!-- 卡片 2 -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4">
+<img alt="Westone bookstore located in Shanghai万象城" class="w-20 h-20 rounded-2xl object-cover" src="https://modao.cc/agent-py/media/generated_images/2026-05-29/070be6eafb474cbe925090492e5217ce.jpg"/>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">西西弗书店</h4>
+<span class="text-[10px] text-blue-500 font-bold bg-blue-50 px-2 py-0.5 rounded">赠礼权益</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 B1-08 | 距您 280m</p>
+<div class="mt-3 flex items-center justify-between">
+<div class="text-[10px] text-orange-500 font-bold">借书卡免费体验</div>
+<button class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">去领取</button>
+</div>
+</div>
+</div>
+<!-- 卡片 3 -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4 opacity-75">
+<img alt="Movie theater located in Shanghai万象城" class="w-20 h-20 rounded-2xl object-cover" src="https://modao.cc/agent-py/media/generated_images/2026-05-29/cf82705b7b18455ba9e8fe1a95f0c9f5.jpg"/>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">百丽宫影城</h4>
+<span class="text-[10px] text-gray-400 font-bold bg-gray-100 px-2 py-0.5 rounded">即将开启</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 L5 | 距您 500m</p>
+<div class="mt-3 flex items-center justify-between">
+<div class="text-[10px] text-gray-400 font-bold">爆米花套餐 7 折</div>
+<button class="bg-gray-200 text-gray-400 text-[10px] font-bold px-3 py-1.5 rounded-lg">尚未开始</button>
+</div>
+</div>
+</div>
+<!-- 休闲娱乐商家（默认隐藏，选中休闲娱乐标签时显示） -->
+<div class="space-y-4 hidden" id="leisureContent">
+<h3 class="font-bold text-gray-800">🎯 周边休闲娱乐</h3>
+<!-- 射箭馆 -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4">
+<div class="w-20 h-20 rounded-2xl leisure-gradient-1 flex items-center justify-center shrink-0">
+<span class="text-3xl">🎯</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">射箭馆 Archery Club</h4>
+<span class="text-[10px] text-orange-500 font-bold bg-orange-50 px-2 py-0.5 rounded">减压</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 L3-08 | 距您 1.2km</p>
+<div class="mt-1 flex gap-1">
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">⭐4.7</span>
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">人均 ¥88</span>
+<span class="text-[10px] bg-red-50 px-2 py-0.5 rounded text-red-500">热门</span>
+</div>
+<div class="mt-2 flex items-center justify-between">
+<div class="text-[10px] text-emerald-500 font-bold">充电用户享8折</div>
+<button class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">查看详情</button>
+</div>
+</div>
+</div>
+<!-- 密室逃脱 -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4">
+<div class="w-20 h-20 rounded-2xl leisure-gradient-2 flex items-center justify-center shrink-0">
+<span class="text-3xl">🔐</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">密室逃脱·沉浸剧场</h4>
+<span class="text-[10px] text-purple-500 font-bold bg-purple-50 px-2 py-0.5 rounded">聚会</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 B1-22 | 距您 800m</p>
+<div class="mt-1 flex gap-1">
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">⭐4.8</span>
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">人均 ¥128</span>
+<span class="text-[10px] bg-red-50 px-2 py-0.5 rounded text-red-500">热门</span>
+</div>
+<div class="mt-2 flex items-center justify-between">
+<div class="text-[10px] text-emerald-500 font-bold">充电用户减20</div>
+<button class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">查看详情</button>
+</div>
+</div>
+</div>
+<!-- KTV -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4">
+<div class="w-20 h-20 rounded-2xl leisure-gradient-3 flex items-center justify-center shrink-0">
+<span class="text-3xl">🎤</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">纯K KTV</h4>
+<span class="text-[10px] text-pink-500 font-bold bg-pink-50 px-2 py-0.5 rounded">聚会</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 L4-12 | 距您 500m</p>
+<div class="mt-1 flex gap-1">
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">⭐4.5</span>
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">人均 ¥68起</span>
+<span class="text-[10px] bg-blue-50 px-2 py-0.5 rounded text-blue-500">热门</span>
+</div>
+<div class="mt-2 flex items-center justify-between">
+<div class="text-[10px] text-emerald-500 font-bold">充电享包厢8折</div>
+<button class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">查看详情</button>
+</div>
+</div>
+</div>
+<!-- 桌游吧 -->
+<div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex gap-4">
+<div class="w-20 h-20 rounded-2xl leisure-gradient-4 flex items-center justify-center shrink-0">
+<span class="text-3xl">🎲</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-sm text-gray-800">桌游吧 Board Game</h4>
+<span class="text-[10px] text-emerald-500 font-bold bg-emerald-50 px-2 py-0.5 rounded">休闲</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">徐汇万象城 B1-30 | 距您 1.5km</p>
+<div class="mt-1 flex gap-1">
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">⭐4.6</span>
+<span class="text-[10px] bg-gray-50 px-2 py-0.5 rounded text-gray-500">人均 ¥38</span>
+<span class="text-[10px] bg-orange-50 px-2 py-0.5 rounded text-orange-500">休闲</span>
+</div>
+<div class="mt-2 flex items-center justify-between">
+<div class="text-[10px] text-emerald-500 font-bold">充电用户免费畅玩</div>
+<button class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">查看详情</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 社区帖子列表（默认隐藏） -->
+<div class="space-y-4 hidden" id="communityContent">
+<h3 class="font-bold text-gray-800">📍 附近社区分享</h3>
+<!-- 帖子 1 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100" onclick="window.location.href='food-share.html'" style="cursor: pointer;">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-500 flex items-center justify-center text-white text-sm font-bold shrink-0">吃</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">吃货小C</p>
+<p class="text-[10px] text-gray-400">10分钟前</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-1 flex items-center justify-center mb-3">
+<span class="text-5xl">🍰</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">发现一家隐藏的日式甜品店🍰</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">藏在小区里的日式小店，抹茶千层超浓郁，环境安静适合发呆一下午～</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 128</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 23</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 三里屯</span>
+</div>
+</div>
+<!-- 帖子 2 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-white text-sm font-bold shrink-0">户</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">户外达人</p>
+<p class="text-[10px] text-gray-400">1小时前</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-2 flex items-center justify-center mb-3">
+<span class="text-5xl">🌄</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">周末爬山看日落好去处🌄</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">香山有一条小众路线，爬到山顶正好看日落，全程约1.5小时，风景绝了！</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 89</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 15</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 香山</span>
+</div>
+</div>
+<!-- 帖子 3 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100" onclick="window.location.href='food-share.html'" style="cursor: pointer;">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-300 to-rose-500 flex items-center justify-center text-white text-sm font-bold shrink-0">美</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">美食猎人</p>
+<p class="text-[10px] text-gray-400">2小时前</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-3 flex items-center justify-center mb-3">
+<span class="text-5xl">🥑</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">这家Brunch真的绝了🥑</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">国贸新开的Brunch店，牛油果吐司配水波蛋，颜值和口味都在线，周末排队半小时值得！</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 256</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 42</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 国贸</span>
+</div>
+</div>
+<!-- 帖子 4 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100" onclick="window.location.href='food-share.html'" style="cursor: pointer;">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-300 to-teal-500 flex items-center justify-center text-white text-sm font-bold shrink-0">咖</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">咖灰控</p>
+<p class="text-[10px] text-gray-400">3小时前</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-4 flex items-center justify-center mb-3">
+<span class="text-5xl">☕</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">隐藏在市区的宝藏咖啡馆☕</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">五道营胡同里的小众咖啡馆，手冲单品豆子很讲究，老板人超好还会介绍风味～</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 67</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 8</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 五道营</span>
+</div>
+</div>
+<!-- 帖子 5 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-300 to-pink-500 flex items-center justify-center text-white text-sm font-bold shrink-0">宝</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">宝妈日记</p>
+<p class="text-[10px] text-gray-400">5小时前</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-5 flex items-center justify-center mb-3">
+<span class="text-5xl">🎠</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">带娃好去处！室外乐园🎠</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">奥林匹克森林公园旁边新开的室外乐园，设施很新，空气好，娃玩到不想回家！</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 156</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 31</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 奥森</span>
+</div>
+</div>
+<!-- 帖子 6 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100" onclick="window.location.href='food-share.html'" style="cursor: pointer;">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-300 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shrink-0">夜</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">夜猫子</p>
+<p class="text-[10px] text-gray-400">昨天 22:30</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-6 flex items-center justify-center mb-3">
+<span class="text-5xl">🏮</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">深夜食堂居酒屋🏮</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">亮马桥附近的宝藏居酒屋，烤串和梅子酒绝配，营业到凌晨2点，加班后的幸福来源～</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 92</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 17</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 亮马桥</span>
+</div>
+</div>
+<!-- 帖子 7 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-300 to-green-500 flex items-center justify-center text-white text-sm font-bold shrink-0">山</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">山野小新</p>
+<p class="text-[10px] text-gray-400">昨天 18:00</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-7 flex items-center justify-center mb-3">
+<span class="text-5xl">🥾</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">轻徒步路线推荐🥾</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">百望山有一条适合新手的轻徒步路线，全程树荫覆盖，山顶视野开阔，来回2小时搞定！</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 203</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 28</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 百望山</span>
+</div>
+</div>
+<!-- 帖子 8 -->
+<div class="post-card bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-300 to-violet-500 flex items-center justify-center text-white text-sm font-bold shrink-0">文</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-gray-800">文艺青年</p>
+<p class="text-[10px] text-gray-400">昨天 15:20</p>
+</div>
+</div>
+<div class="w-full h-36 rounded-2xl post-img-gradient-8 flex items-center justify-center mb-3">
+<span class="text-5xl">🎨</span>
+</div>
+<h4 class="font-bold text-sm text-gray-800 mb-1">新开的艺术展打卡🎨</h4>
+<p class="text-xs text-gray-500 leading-relaxed mb-3">798新开的当代艺术展，沉浸式光影体验超震撼，拍照也很出片，门票不贵强烈推荐！</p>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-4">
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-emerald-500" icon="mdi:heart-outline"></iconify-icon> 145</span>
+<span class="text-gray-400 flex items-center gap-1"><iconify-icon class="text-gray-400" icon="mdi:chat-outline"></iconify-icon> 19</span>
+</div>
+<span class="text-emerald-500 font-bold flex items-center gap-1"><iconify-icon icon="mdi:map-marker"></iconify-icon> 798</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 悬浮发帖按钮 -->
+<div class="absolute bottom-24 right-6 z-30" id="fabContainer">
+<button class="fab-btn w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-lg" onclick="showToast()">
+<iconify-icon class="text-2xl" icon="mdi:plus"></iconify-icon>
+</button>
+</div>
+<!-- Toast 提示 -->
+<div class="absolute bottom-32 left-1/2 -translate-x-1/2 z-40 hidden" id="toastTip">
+<div class="toast-tip bg-gray-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-lg whitespace-nowrap">
+发帖功能即将上线 ✨
+</div>
+</div>
+<!-- 底部导航栏 -->
+<div class="h-20 bg-white border-t border-gray-100 flex items-center justify-around px-2 z-20 shrink-0">
+<a class="flex flex-col items-center gap-1 text-gray-400" href="home.html">
+<iconify-icon class="text-2xl" icon="mdi:map-search"></iconify-icon>
+<span class="text-[10px]">充电服务</span>
+</a>
+<a class="flex flex-col items-center gap-1 bottom-nav-active" href="lifestyle.html">
+<iconify-icon class="text-2xl" icon="mdi:compass-outline"></iconify-icon>
+<span class="text-[10px]">周边生活</span>
+</a>
+<a class="flex flex-col items-center gap-1 -mt-8" href="charging.html">
+<div class="w-14 h-14 bg-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center">
+<iconify-icon class="text-2xl text-white" icon="mdi:lightning-bolt"></iconify-icon>
+</div>
+<span class="text-[10px] text-emerald-500 font-bold mt-1">充电中</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-400 relative" href="notifications.html">
+<iconify-icon class="text-2xl" icon="mdi:bell-outline"></iconify-icon>
+<span class="text-[10px]">消息通知</span>
+<span class="absolute top-0 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-400" href="profile.html">
+<iconify-icon class="text-2xl" icon="mdi:account-outline"></iconify-icon>
+<span class="text-[10px]">个人中心</span>
+</a>
+</div>
+<div class="h-1.5 w-32 bg-gray-200 mx-auto mb-2 rounded-full shrink-0"></div>
+</div>
+<script>
+        // 分类切换
+        function switchCategory(tab) {
+            // 更新标签样式
+            document.querySelectorAll('#categoryTabs button').forEach(function(btn) {
+                btn.classList.remove('tab-active');
+                btn.classList.add('tab-inactive');
+            });
+            var activeBtn = document.querySelector('#categoryTabs button[data-tab="' + tab + '"]');
+            if (activeBtn) {
+                activeBtn.classList.remove('tab-inactive');
+                activeBtn.classList.add('tab-active');
+            }
+
+            // 切换内容
+            var merchantEl = document.getElementById('merchantContent');
+            var communityEl = document.getElementById('communityContent');
+            var leisureEl = document.getElementById('leisureContent');
+
+            // 先全部隐藏
+            communityEl.classList.add('hidden');
+            if (leisureEl) leisureEl.classList.add('hidden');
+            merchantEl.classList.remove('hidden');
+
+            if (tab === 'community') {
+                merchantEl.classList.add('hidden');
+                communityEl.classList.remove('hidden');
+            } else if (tab === 'leisure') {
+                merchantEl.classList.add('hidden');
+                if (leisureEl) leisureEl.classList.remove('hidden');
+            } else {
+                // 全部/奶茶/咖啡/甜品/休息区 显示默认商户列表
+                communityEl.classList.add('hidden');
+                merchantEl.classList.remove('hidden');
+            }
+        }
+
+        // 发帖 Toast
+        function showToast() {
+            var toast = document.getElementById('toastTip');
+            toast.classList.remove('hidden');
+            setTimeout(function() {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

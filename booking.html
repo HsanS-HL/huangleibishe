@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>绿动充 - 召唤确认</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- 顶部导航 -->
+<div class="px-6 pt-12 pb-4 flex items-center gap-4">
+<button class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center" onclick="window.location.href='home.html'">
+<iconify-icon class="text-2xl text-gray-800" icon="mdi:chevron-left"></iconify-icon>
+</button>
+<h2 class="text-xl font-bold text-gray-800">确认召唤充电车</h2>
+</div>
+<div class="flex-1 overflow-y-auto px-6 space-y-6 pb-20">
+<!-- 车辆信息 -->
+<div class="bg-emerald-50 rounded-3xl p-5 border border-emerald-100">
+<div class="flex justify-between items-center mb-4">
+<span class="text-sm font-medium text-emerald-800">服务对象</span>
+<button class="text-xs text-emerald-600 font-bold underline">更换车辆</button>
+</div>
+<div class="flex items-center gap-4">
+<img alt="Car" class="w-16 h-12 object-contain bg-white rounded-lg" src="https://modao.cc/agent-py/media/generated_images/2026-04-18/b4d5aa94297e432eb726dd01a6eef247.jpg"/>
+<div>
+<div class="font-bold text-gray-800">特斯拉 Model 3</div>
+<div class="text-xs text-gray-500">沪A·D88888 | 极地白</div>
+</div>
+</div>
+</div>
+<!-- 位置确认 -->
+<div class="space-y-3">
+<h3 class="font-bold text-gray-700">充电位置</h3>
+<div class="bg-gray-50 rounded-2xl p-4 flex gap-3 items-start">
+<iconify-icon class="text-xl text-red-500 mt-1" icon="mdi:map-marker-radius"></iconify-icon>
+<div>
+<div class="font-bold text-sm">上海市徐汇区虹桥路1号</div>
+<div class="text-xs text-gray-400 mt-1">万象城地下停车场 B2-C区 128号车位</div>
+</div>
+</div>
+</div>
+<!-- 服务方案 -->
+<div class="space-y-3">
+<h3 class="font-bold text-gray-700">选择服务方案</h3>
+<div class="grid grid-cols-1 gap-3">
+<label class="relative flex items-center p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer">
+<input checked="" class="hidden" name="plan" type="radio"/>
+<div class="flex-1">
+<div class="flex justify-between">
+<span class="font-bold text-emerald-900">极速响应快充</span>
+<span class="font-bold text-emerald-600">¥1.8/度</span>
+</div>
+<p class="text-[10px] text-emerald-700 mt-1">60kW 恒压充电，预计 5 分钟内到达</p>
+</div>
+<iconify-icon class="text-xl text-emerald-500 ml-3" icon="mdi:check-circle"></iconify-icon>
+</label>
+<label class="relative flex items-center p-4 rounded-2xl border-2 border-gray-100 bg-white cursor-pointer hover:border-emerald-200 transition-colors">
+<input class="hidden" name="plan" type="radio"/>
+<div class="flex-1">
+<div class="flex justify-between">
+<span class="font-bold text-gray-800">标准预约服务</span>
+<span class="font-bold text-gray-600">¥1.2/度</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-1">30kW 稳定充电，支持 1 小时后预约</p>
+</div>
+</label>
+</div>
+</div>
+<!-- 增值权益 -->
+<div class="bg-amber-50 rounded-2xl p-4 flex items-center gap-3">
+<iconify-icon class="text-2xl text-amber-500" icon="mdi:star-circle"></iconify-icon>
+<div class="flex-1">
+<div class="text-xs font-bold text-amber-900">高端商圈会员权益</div>
+<div class="text-[10px] text-amber-700">充电中可享 Manner 咖啡 8.5 折，专人看管车辆</div>
+</div>
+<iconify-icon class="text-gray-400" icon="mdi:chevron-right"></iconify-icon>
+</div>
+<!-- 预约充电快捷入口 -->
+<div class="bg-emerald-50 rounded-2xl p-4 flex items-center justify-between border border-emerald-100 cursor-pointer active:scale-95 transition-all" onclick="window.location.href='book-charging.html'">
+<div class="flex items-center gap-3">
+<span class="text-2xl">⏰</span>
+<div>
+<div class="text-sm font-bold text-emerald-800">不想等待？试试预约充电服务</div>
+<div class="text-xs text-emerald-600">指定时间充电，到点即充</div>
+</div>
+</div>
+<span class="text-emerald-500 font-bold text-lg">去预约 →</span>
+</div>
+</div>
+<!-- 底部确认 -->
+<div class="p-6 bg-white border-t border-gray-100">
+<div class="flex justify-between items-center mb-4">
+<span class="text-gray-500 text-sm">预估总计：</span>
+<span class="text-2xl font-black text-gray-800">¥ 88.50 <span class="text-xs font-normal text-gray-400">起</span></span>
+</div>
+<button class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold text-lg shadow-xl shadow-emerald-100 active:scale-95 transition-all" onclick="window.location.href='waiting.html'">
+                确认支付并召唤
+            </button>
+</div>
+<div class="h-1.5 w-32 bg-gray-200 mx-auto mb-2 rounded-full shrink-0"></div>
+</div>
+</body>
+</html>

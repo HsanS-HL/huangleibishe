@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>绿动充 - 消息通知</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+        .bottom-nav-active { color: #10B981; }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- 顶部 -->
+<div class="px-6 pt-12 pb-4 flex justify-between items-center bg-white shadow-sm z-10">
+<h1 class="text-xl font-bold text-gray-800">消息中心</h1>
+<button class="text-xs text-emerald-500 font-bold">全部已读</button>
+</div>
+<!-- 消息分类切换 -->
+<div class="flex px-6 pt-4 gap-4 border-b border-gray-100 bg-white z-10">
+<button class="pb-3 border-b-2 border-emerald-500 text-emerald-500 font-bold text-sm">全部</button>
+<button class="pb-3 text-gray-400 text-sm">服务通知</button>
+<button class="pb-3 text-gray-400 text-sm">系统动态</button>
+<button class="pb-3 text-gray-400 text-sm">活动优惠</button>
+</div>
+<div class="flex-1 overflow-y-auto px-6 pt-6 space-y-4 pb-24">
+<!-- 消息 1: 服务通知 -->
+<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex gap-4">
+<div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-2xl text-emerald-500" icon="mdi:car-electric"></iconify-icon>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h4 class="font-bold text-gray-800 text-sm">充电车已到达</h4>
+<span class="text-[10px] text-gray-400">10:45</span>
+</div>
+<p class="text-[10px] text-gray-500 leading-relaxed">移动充电车 M-082 已到达万象城 B2-C128 车位，正在为您开启充电枪，请留意车辆状态。</p>
+<button class="mt-3 text-emerald-500 text-[10px] font-bold flex items-center gap-1">
+                        查看实时进度 <iconify-icon icon="mdi:chevron-right"></iconify-icon>
+</button>
+</div>
+</div>
+<!-- 消息 2: 活动优惠 -->
+<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex gap-4">
+<div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-2xl text-amber-500" icon="mdi:gift"></iconify-icon>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h4 class="font-bold text-gray-800 text-sm">商户权益到账</h4>
+<span class="text-[10px] text-gray-400">09:30</span>
+</div>
+<p class="text-[10px] text-gray-500 leading-relaxed">恭喜！由于您正在使用极速快充服务，Manner Coffee 8.5折权益券已发放至您的账户，可在今日内使用。</p>
+<button class="mt-3 text-amber-500 text-[10px] font-bold flex items-center gap-1">
+                        立即领取并使用 <iconify-icon icon="mdi:chevron-right"></iconify-icon>
+</button>
+</div>
+</div>
+<!-- 消息 3: 系统动态 -->
+<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex gap-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 bg-red-500 text-white text-[8px] px-2 py-0.5 rounded-bl-xl font-bold">重要</div>
+<div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-2xl text-blue-500" icon="mdi:bell-ring"></iconify-icon>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h4 class="font-bold text-gray-800 text-sm">碳中和达人勋章</h4>
+<span class="text-[10px] text-gray-400">昨天</span>
+</div>
+<p class="text-[10px] text-gray-500 leading-relaxed">您的累计碳减排量已突破 100kg，解锁了“城市绿先锋”勋章！快去个人中心查看吧。</p>
+</div>
+</div>
+<!-- 消息 4: 账单通知 -->
+<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex gap-4 opacity-75">
+<div class="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center shrink-0">
+<iconify-icon class="text-2xl text-gray-400" icon="mdi:file-document-outline"></iconify-icon>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h4 class="font-bold text-gray-800 text-sm">充电订单完成</h4>
+<span class="text-[10px] text-gray-400">昨天 18:22</span>
+</div>
+<p class="text-[10px] text-gray-500 leading-relaxed">订单编号 G7829102 已完成支付。共计充电 32.5kWh，实付 ¥58.50。</p>
+</div>
+</div>
+<p class="text-center text-[10px] text-gray-300 py-6">只显示近 30 天的消息</p>
+</div>
+<!-- 底部导航栏 -->
+<div class="h-20 bg-white border-t border-gray-100 flex items-center justify-around px-2 z-20 shrink-0">
+<a class="flex flex-col items-center gap-1 text-gray-400" href="home.html">
+<iconify-icon class="text-2xl" icon="mdi:map-search"></iconify-icon>
+<span class="text-[10px]">充电服务</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-400" href="lifestyle.html">
+<iconify-icon class="text-2xl" icon="mdi:compass-outline"></iconify-icon>
+<span class="text-[10px]">周边生活</span>
+</a>
+<a class="flex flex-col items-center gap-1 -mt-8" href="charging.html">
+<div class="w-14 h-14 bg-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center">
+<iconify-icon class="text-2xl text-white" icon="mdi:lightning-bolt"></iconify-icon>
+</div>
+<span class="text-[10px] text-emerald-500 font-bold mt-1">充电中</span>
+</a>
+<a class="flex flex-col items-center gap-1 bottom-nav-active relative" href="notifications.html">
+<iconify-icon class="text-2xl" icon="mdi:bell"></iconify-icon>
+<span class="text-[10px]">消息通知</span>
+<!-- 红点在激活状态下变淡或消失 -->
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-400" href="profile.html">
+<iconify-icon class="text-2xl" icon="mdi:account-outline"></iconify-icon>
+<span class="text-[10px]">个人中心</span>
+</a>
+</div>
+<div class="h-1.5 w-32 bg-gray-200 mx-auto mb-2 rounded-full shrink-0"></div>
+</div>
+</body>
+</html>

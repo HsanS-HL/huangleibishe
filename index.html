@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>绿动充 - 启动与登录</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- 顶部装饰 -->
+<div class="h-10 w-full flex justify-between px-8 items-end">
+<span class="text-sm font-bold">10:24</span>
+<div class="flex gap-1 items-center">
+<iconify-icon class="text-sm" icon="mdi:signal"></iconify-icon>
+<iconify-icon class="text-sm" icon="mdi:wifi"></iconify-icon>
+<iconify-icon class="text-sm" icon="mdi:battery"></iconify-icon>
+</div>
+</div>
+<!-- 主内容区 -->
+<div class="flex-1 flex flex-col items-center px-8 pt-20">
+<div class="w-24 h-24 bg-emerald-500 rounded-3xl flex items-center justify-center shadow-lg shadow-emerald-200 mb-6">
+<iconify-icon class="text-5xl text-white" icon="mdi:lightning-bolt"></iconify-icon>
+</div>
+<h1 class="text-3xl font-black text-gray-800 tracking-tight">绿动充 <span class="text-emerald-500">E-DRIVE</span></h1>
+<p class="mt-4 text-gray-500 text-center leading-relaxed">
+                2026年高端商圈配套<br/>移动充电服务引领者
+            </p>
+<div class="mt-20 w-full space-y-4">
+<button class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-emerald-600 transition-all" onclick="window.location.href='home.html'">
+<iconify-icon class="text-2xl" icon="mdi:wechat"></iconify-icon>
+                    微信一键登录
+                </button>
+<button class="w-full bg-white border-2 border-gray-100 text-gray-700 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:border-emerald-200 transition-all" onclick="window.location.href='home.html'">
+<iconify-icon class="text-2xl" icon="mdi:cellphone"></iconify-icon>
+                    手机号码登录
+                </button>
+</div>
+<div class="mt-auto pb-12 text-xs text-gray-400 flex flex-col items-center gap-2">
+<div class="flex gap-4">
+<a href="#">服务协议</a>
+<a href="#">隐私政策</a>
+</div>
+<p>当前日期: 2026年04月18日</p>
+</div>
+</div>
+<!-- 底部条 -->
+<div class="h-1.5 w-32 bg-gray-200 mx-auto mb-2 rounded-full"></div>
+</div>
+</body></html>

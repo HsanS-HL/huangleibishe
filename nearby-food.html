@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>绿动充 - 周边美食</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+    .map-bg {
+        background-color: #f0f2f5;
+        background-image: 
+            linear-gradient(90deg, #fff 2px, transparent 2px),
+            linear-gradient(#fff 2px, transparent 2px);
+        background-size: 80px 80px;
+        position: relative;
+        overflow: hidden;
+    }
+    .map-road {
+        position: absolute;
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+    .map-block {
+        position: absolute;
+        background: #e5e7eb;
+        border-radius: 8px;
+    }
+    @keyframes pulse-blue {
+        0% { transform: scale(1); opacity: 0.6; }
+        50% { transform: scale(1.4); opacity: 0.2; }
+        100% { transform: scale(1); opacity: 0.6; }
+    }
+    .user-pulse {
+        animation: pulse-blue 2s infinite ease-in-out;
+    }
+    @keyframes markerBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+    }
+    .marker-bounce {
+        animation: markerBounce 2s infinite ease-in-out;
+    }
+    .marker-bounce:nth-child(2) { animation-delay: 0.2s; }
+    .marker-bounce:nth-child(3) { animation-delay: 0.4s; }
+    .marker-bounce:nth-child(4) { animation-delay: 0.6s; }
+    .marker-bounce:nth-child(5) { animation-delay: 0.8s; }
+    .marker-bounce:nth-child(6) { animation-delay: 1.0s; }
+    .scroll-x {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .scroll-x::-webkit-scrollbar { display: none; }
+    .food-card { transition: all 0.15s ease; }
+    .food-card:active { transform: scale(0.97); }
+    /* 弹出卡片动画 */
+    @keyframes slideUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
+    .bottom-sheet {
+        animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* 标记点弹出小卡片 */
+    .marker-tooltip {
+        transition: all 0.2s ease;
+    }
+    .marker-tooltip-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(4px);
+    }
+    .marker-tooltip-show {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+    /* 磨砂玻璃 */
+    .frosted {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+    .food-img-gradient-1 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+    .food-img-gradient-2 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+    .food-img-gradient-3 { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+    .food-img-gradient-4 { background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%); }
+</style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- 顶部导航 -->
+<div class="absolute top-0 left-0 right-0 z-20 px-6 pt-12 pb-4 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm" onclick="window.history.back()">
+<iconify-icon class="text-2xl text-gray-800" icon="mdi:chevron-left"></iconify-icon>
+</button>
+<h2 class="text-xl font-bold text-gray-800 drop-shadow-sm">周边美食</h2>
+</div>
+<button class="w-10 h-10 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm" onclick="alert('搜索美食功能即将上线')">
+<iconify-icon class="text-xl text-gray-800" icon="mdi:magnify"></iconify-icon>
+</button>
+</div>
+<!-- 地图主区域 -->
+<div class="flex-1 map-bg relative">
+<!-- 地图道路 -->
+<div class="map-road w-full h-10 top-1/4 left-0"></div>
+<div class="map-road w-10 h-full top-0 left-[30%]"></div>
+<div class="map-road w-10 h-full top-0 right-[25%]"></div>
+<div class="map-road w-full h-8 bottom-1/4 left-0"></div>
+<!-- 模拟建筑 -->
+<div class="map-block w-20 h-16 top-6 left-4"></div>
+<div class="map-block w-24 h-20 top-5 right-6"></div>
+<div class="map-block w-16 h-24 bottom-[30%] left-[15%]"></div>
+<div class="map-block w-20 h-14 bottom-[20%] right-[10%]"></div>
+<div class="map-block w-14 h-14 top-[45%] left-[5%]"></div>
+<div class="map-block w-18 h-12 bottom-[35%] right-[5%]"></div>
+<!-- 用户当前位置（蓝色呼吸点） -->
+<div class="absolute top-[55%] left-[38%] z-10">
+<div class="relative">
+<div class="absolute inset-0 bg-blue-500 rounded-full user-pulse"></div>
+<div class="bg-blue-600 p-2 rounded-full shadow-lg border-2 border-white relative z-10">
+<iconify-icon class="text-sm text-white rotate-[45deg]" icon="mdi:navigation"></iconify-icon>
+</div>
+</div>
+<div class="bg-white/80 backdrop-blur px-2 py-0.5 rounded text-[9px] font-bold mt-1 shadow text-center">您</div>
+</div>
+<!-- 美食标记点 × 6 -->
+<!-- 标记1: 🍰 日式甜品 -->
+<div class="absolute top-[18%] left-[22%] z-10 marker-bounce" onclick="showMarkerTip(0)">
+<div class="flex flex-col items-center cursor-pointer">
+<div class="bg-red-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white">🍰</div>
+<div class="bg-white/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-bold mt-0.5 shadow whitespace-nowrap">日式甜品</div>
+</div>
+</div>
+<!-- 标记2: 🥑 Brunch餐厅 -->
+<div class="absolute top-[30%] right-[15%] z-10 marker-bounce" onclick="showMarkerTip(1)">
+<div class="flex flex-col items-center cursor-pointer">
+<div class="bg-orange-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white">🥑</div>
+<div class="bg-white/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-bold mt-0.5 shadow whitespace-nowrap">Brunch餐厅</div>
+</div>
+</div>
+<!-- 标记3: ☕ 精品咖啡 -->
+<div class="absolute top-[45%] left-[8%] z-10 marker-bounce" onclick="showMarkerTip(2)">
+<div class="flex flex-col items-center cursor-pointer">
+<div class="bg-red-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white">☕</div>
+<div class="bg-white/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-bold mt-0.5 shadow whitespace-nowrap">精品咖啡</div>
+</div>
+</div>
+<!-- 标记4: 🍣 日料食堂 -->
+<div class="absolute top-[15%] right-[8%] z-10 marker-bounce" onclick="showMarkerTip(3)">
+<div class="flex flex-col items-center cursor-pointer">
+<div class="bg-orange-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white">🍣</div>
+<div class="bg-white/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-bold mt-0.5 shadow whitespace-nowrap">日料食堂</div>
+</div>
+</div>
+<!-- 标记5: 🏮 居酒屋 -->
+<div class="absolute bottom-[32%] left-[20%] z-10 marker-bounce" onclick="showMarkerTip(4)">
+<div class="flex flex-col items-center cursor-pointer">
+<div class="bg-red-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white">🏮</div>
+<div class="bg-white/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-bold mt-0.5 shadow whitespace-nowrap">居酒屋</div>
+</div>
+</div>
+<!-- 标记6: 🥩 牛排馆 -->
+<div class="absolute bottom-[22%] right-[20%] z-10 marker-bounce" onclick="showMarkerTip(5)">
+<div class="flex flex-col items-center cursor-pointer">
+<div class="bg-orange-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white">🥩</div>
+<div class="bg-white/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-bold mt-0.5 shadow whitespace-nowrap">牛排馆</div>
+</div>
+</div>
+<!-- 标记点击弹出小卡片（浮层） -->
+<div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 marker-tooltip marker-tooltip-hidden" id="markerTip">
+<div class="bg-white/90 backdrop-blur-xl rounded-2xl px-5 py-3 shadow-xl border border-white/50 flex items-center gap-3">
+<span class="text-2xl" id="markerTipEmoji">🍰</span>
+<div>
+<div class="text-sm font-bold text-gray-800" id="markerTipName">日式甜品</div>
+<div class="text-[10px] text-gray-400" id="markerTipDist">距您 120m</div>
+</div>
+<button class="text-gray-400" onclick="hideMarkerTip()">
+<iconify-icon icon="mdi:close"></iconify-icon>
+</button>
+</div>
+</div>
+<!-- 地图缩放按钮 -->
+<div class="absolute right-4 top-[40%] flex flex-col gap-2 z-10">
+<button class="bg-white w-9 h-9 rounded-xl shadow-lg flex items-center justify-center text-gray-600 active:scale-90 text-lg font-bold" onclick="alert('放大地图')">+</button>
+<button class="bg-white w-9 h-9 rounded-xl shadow-lg flex items-center justify-center text-gray-600 active:scale-90 text-lg font-bold" onclick="alert('缩小地图')">-</button>
+</div>
+<!-- 底部半屏推荐列表 (磨砂玻璃) -->
+<div class="absolute bottom-0 left-0 right-0 z-20 bottom-sheet">
+<div class="frosted rounded-t-[32px] px-5 pt-4 pb-6 border-t border-white/30 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
+<!-- 拖拽指示条 -->
+<div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-3"></div>
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-bold text-gray-800">附近推荐</h3>
+<span class="text-[10px] text-emerald-500 font-bold" onclick="alert('查看更多美食推荐')">查看更多 ›</span>
+</div>
+<!-- 横向滑动推荐卡片 -->
+<div class="flex gap-3 scroll-x pb-1">
+<!-- 推荐1: 日式甜品 -->
+<div class="food-card min-w-[130px] bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden shrink-0" onclick="alert('即将上线详情页')">
+<div class="w-full h-20 food-img-gradient-1 flex items-center justify-center">
+<span class="text-3xl">🍰</span>
+</div>
+<div class="p-2.5">
+<div class="text-xs font-bold text-gray-800 truncate">日式甜品</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[9px] text-yellow-500">⭐ 4.8</span>
+<span class="text-[9px] text-gray-400">120m</span>
+</div>
+</div>
+</div>
+<!-- 推荐2: Brunch餐厅 -->
+<div class="food-card min-w-[130px] bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden shrink-0" onclick="alert('即将上线详情页')">
+<div class="w-full h-20 food-img-gradient-2 flex items-center justify-center">
+<span class="text-3xl">🥑</span>
+</div>
+<div class="p-2.5">
+<div class="text-xs font-bold text-gray-800 truncate">Brunch餐厅</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[9px] text-yellow-500">⭐ 4.6</span>
+<span class="text-[9px] text-gray-400">250m</span>
+</div>
+</div>
+</div>
+<!-- 推荐3: 精品咖啡 -->
+<div class="food-card min-w-[130px] bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden shrink-0" onclick="alert('即将上线详情页')">
+<div class="w-full h-20 food-img-gradient-3 flex items-center justify-center">
+<span class="text-3xl">☕</span>
+</div>
+<div class="p-2.5">
+<div class="text-xs font-bold text-gray-800 truncate">精品咖啡</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[9px] text-yellow-500">⭐ 4.9</span>
+<span class="text-[9px] text-gray-400">80m</span>
+</div>
+</div>
+</div>
+<!-- 推荐4: 日料食堂 -->
+<div class="food-card min-w-[130px] bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden shrink-0" onclick="alert('即将上线详情页')">
+<div class="w-full h-20 food-img-gradient-4 flex items-center justify-center">
+<span class="text-3xl">🍣</span>
+</div>
+<div class="p-2.5">
+<div class="text-xs font-bold text-gray-800 truncate">日料食堂</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[9px] text-yellow-500">⭐ 4.7</span>
+<span class="text-[9px] text-gray-400">400m</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="h-1.5 w-32 bg-gray-200 mx-auto mb-2 rounded-full shrink-0"></div>
+</div>
+<script>
+    // 美食标记点数据
+    const foodMarkers = [
+        { name: '日式甜品', dist: '120m', emoji: '🍰' },
+        { name: 'Brunch餐厅', dist: '250m', emoji: '🥑' },
+        { name: '精品咖啡', dist: '80m', emoji: '☕' },
+        { name: '日料食堂', dist: '400m', emoji: '🍣' },
+        { name: '居酒屋', dist: '550m', emoji: '🏮' },
+        { name: '牛排馆', dist: '300m', emoji: '🥩' }
+    ];
+
+    function showMarkerTip(index) {
+        const tip = document.getElementById('markerTip');
+        const emoji = document.getElementById('markerTipEmoji');
+        const name = document.getElementById('markerTipName');
+        const dist = document.getElementById('markerTipDist');
+        const data = foodMarkers[index];
+        emoji.textContent = data.emoji;
+        name.textContent = data.name;
+        dist.textContent = '距您 ' + data.dist;
+        tip.classList.remove('marker-tooltip-hidden');
+        tip.classList.add('marker-tooltip-show');
+    }
+
+    function hideMarkerTip() {
+        const tip = document.getElementById('markerTip');
+        tip.classList.remove('marker-tooltip-show');
+        tip.classList.add('marker-tooltip-hidden');
+    }
+</script>
+</body>
+</html>

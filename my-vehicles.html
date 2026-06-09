@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>绿动充 - 我的车辆</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+    .bottom-nav-active { color: #10B981; }
+    .tap-highlight {
+        -webkit-tap-highlight-color: rgba(16, 185, 129, 0.15);
+    }
+    .bottom-sheet-overlay {
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(2px);
+    }
+    .bottom-sheet {
+        transform: translateY(100%);
+        transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .bottom-sheet.open {
+        transform: translateY(0);
+    }
+    .bottom-sheet-inner {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .color-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 2px solid rgba(0,0,0,0.06);
+        flex-shrink: 0;
+    }
+    .vehicle-card {
+        transition: all 0.2s ease;
+    }
+    .vehicle-card:active {
+        transform: scale(0.98);
+        opacity: 0.9;
+    }
+    .btn-add:active {
+        transform: scale(0.92);
+    }
+    .action-btn:active {
+        opacity: 0.6;
+    }
+    select, input {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px;
+        padding-right: 36px;
+    }
+    .form-radio-custom {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border: 2px solid #d1d5db;
+        border-radius: 50%;
+        outline: none;
+        transition: all 0.2s;
+        position: relative;
+        cursor: pointer;
+    }
+    .form-radio-custom:checked {
+        border-color: #10B981;
+        background-color: #10B981;
+        box-shadow: inset 0 0 0 4px white;
+    }
+    .form-radio-custom:checked + .color-label-text {
+        color: #10B981;
+        font-weight: 700;
+    }
+    .delete-confirm-overlay {
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(2px);
+    }
+    .delete-dialog {
+        animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .toast {
+        position: fixed;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        background: #1f2937;
+        color: white;
+        padding: 10px 24px;
+        border-radius: 100px;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 999;
+        pointer-events: none;
+        white-space: nowrap;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+</style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+<div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-black">
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<!-- 顶部导航栏 -->
+<div class="shrink-0 px-4 pt-12 pb-3 flex items-center gap-3 bg-white border-b border-gray-50">
+<button class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center shrink-0 tap-highlight" onclick="window.location.href='profile.html'">
+<iconify-icon class="text-xl text-gray-600" icon="mdi:chevron-left"></iconify-icon>
+</button>
+<h1 class="flex-1 text-lg font-black text-gray-800">我的车辆</h1>
+<button class="btn-add flex items-center gap-1 px-4 py-2 bg-emerald-500 text-white text-sm font-bold rounded-full shadow-lg shadow-emerald-200 tap-highlight" onclick="openAddSheet()">
+<iconify-icon icon="mdi:plus"></iconify-icon>
+<span>添加</span>
+</button>
+</div>
+<!-- 车辆列表区域 -->
+<div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-8" id="vehicleList">
+<!-- 车辆卡片由 JS 动态渲染 -->
+</div>
+<!-- ======== 添加车辆 Bottom Sheet ======== -->
+<div class="absolute inset-0 z-40 pointer-events-none" id="addSheetOverlay">
+<div class="absolute inset-0 bottom-sheet-overlay opacity-0 transition-opacity duration-300 pointer-events-none" id="overlayBg" onclick="closeAddSheet()"></div>
+<div class="absolute bottom-0 left-0 right-0 bottom-sheet pointer-events-auto" id="addSheet">
+<div class="bg-white rounded-t-[32px] shadow-2xl px-6 pt-6 pb-8 bottom-sheet-inner">
+<!-- 拖拽指示条 -->
+<div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5"></div>
+<h2 class="text-lg font-black text-gray-800 mb-1">添加车辆</h2>
+<p class="text-xs text-gray-400 mb-5">请填写您的车辆信息</p>
+<!-- 品牌选择 -->
+<div class="mb-4">
+<label class="text-xs font-bold text-gray-500 mb-2 block">品牌</label>
+<select class="w-full h-12 bg-gray-50 rounded-2xl px-4 text-sm text-gray-700 font-medium border border-gray-100 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all" id="brandSelect">
+<option disabled="" selected="" value="">请选择车辆品牌</option>
+<option value="特斯拉">特斯拉</option>
+<option value="蔚来">蔚来</option>
+<option value="小鹏">小鹏</option>
+<option value="理想">理想</option>
+<option value="比亚迪">比亚迪</option>
+<option value="极氪">极氪</option>
+<option value="问界">问界</option>
+<option value="宝马">宝马</option>
+<option value="奔驰">奔驰</option>
+<option value="奥迪">奥迪</option>
+<option value="大众">大众</option>
+<option value="其他">其他</option>
+</select>
+</div>
+<!-- 车型输入 -->
+<div class="mb-4">
+<label class="text-xs font-bold text-gray-500 mb-2 block">车型</label>
+<input class="w-full h-12 bg-gray-50 rounded-2xl px-4 text-sm text-gray-700 font-medium border border-gray-100 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all" id="modelInput" placeholder="如：Model 3" type="text"/>
+</div>
+<!-- 车牌号输入 -->
+<div class="mb-4">
+<label class="text-xs font-bold text-gray-500 mb-2 block">车牌号</label>
+<input class="w-full h-12 bg-gray-50 rounded-2xl px-4 text-sm text-gray-700 font-medium border border-gray-100 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all uppercase" id="plateInput" placeholder="如：京A·12345" type="text"/>
+</div>
+<!-- 颜色选择 -->
+<div class="mb-6">
+<label class="text-xs font-bold text-gray-500 mb-3 block">颜色</label>
+<div class="flex gap-4 flex-wrap" id="colorOptions">
+<label class="flex items-center gap-2 cursor-pointer tap-highlight">
+<input class="form-radio-custom" name="carColor" type="radio" value="珍珠白"/>
+<span class="color-dot" style="background:#f5f5f0;"></span>
+<span class="text-xs text-gray-600 color-label-text">珍珠白</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer tap-highlight">
+<input class="form-radio-custom" name="carColor" type="radio" value="星河灰"/>
+<span class="color-dot" style="background:#9ca3af;"></span>
+<span class="text-xs text-gray-600 color-label-text">星河灰</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer tap-highlight">
+<input class="form-radio-custom" name="carColor" type="radio" value="极光绿"/>
+<span class="color-dot" style="background:#10B981;"></span>
+<span class="text-xs text-gray-600 color-label-text">极光绿</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer tap-highlight">
+<input class="form-radio-custom" name="carColor" type="radio" value="深空黑"/>
+<span class="color-dot" style="background:#1f2937;"></span>
+<span class="text-xs text-gray-600 color-label-text">深空黑</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer tap-highlight">
+<input class="form-radio-custom" name="carColor" type="radio" value="中国红"/>
+<span class="color-dot" style="background:#ef4444;"></span>
+<span class="text-xs text-gray-600 color-label-text">中国红</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer tap-highlight">
+<input class="form-radio-custom" name="carColor" type="radio" value="极光蓝"/>
+<span class="color-dot" style="background:#3b82f6;"></span>
+<span class="text-xs text-gray-600 color-label-text">极光蓝</span>
+</label>
+</div>
+</div>
+<!-- 确认添加按钮 -->
+<button class="w-full h-12 bg-emerald-500 text-white text-sm font-bold rounded-2xl shadow-lg shadow-emerald-200 tap-highlight active:scale-[0.97] transition-transform" onclick="confirmAddVehicle()">
+                    确认添加
+                </button>
+</div>
+</div>
+</div>
+<!-- ======== 删除确认对话框 ======== -->
+<div class="absolute inset-0 z-50 hidden flex items-center justify-center" id="deleteConfirm">
+<div class="absolute inset-0 delete-confirm-overlay" onclick="closeDeleteConfirm()"></div>
+<div class="bg-white mx-6 rounded-[28px] p-6 shadow-2xl relative z-10 delete-dialog w-[300px]">
+<div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+<iconify-icon class="text-3xl text-red-500" icon="mdi:delete-outline"></iconify-icon>
+</div>
+<h3 class="text-center text-lg font-black text-gray-800 mb-1">确认删除</h3>
+<p class="text-center text-xs text-gray-400 mb-6" id="deleteVehicleName">确定要删除该车辆吗？</p>
+<div class="flex gap-3">
+<button class="flex-1 h-11 bg-gray-100 text-gray-600 text-sm font-bold rounded-2xl tap-highlight" onclick="closeDeleteConfirm()">取消</button>
+<button class="flex-1 h-11 bg-red-500 text-white text-sm font-bold rounded-2xl shadow-lg shadow-red-200 tap-highlight" id="confirmDeleteBtn" onclick="doDeleteVehicle()">删除</button>
+</div>
+</div>
+</div>
+<!-- 底部留白 -->
+<div class="h-6 shrink-0"></div>
+</div>
+<script>
+    // ======== 模拟数据 ========
+    let vehicles = [
+        {
+            id: 'v1',
+            brand: '特斯拉',
+            model: 'Model 3',
+            plate: '京A·12345',
+            color: '珍珠白',
+            colorHex: '#f5f5f0',
+            isDefault: true
+        },
+        {
+            id: 'v2',
+            brand: '蔚来',
+            model: 'ET7',
+            plate: '沪B·67890',
+            color: '极光绿',
+            colorHex: '#10B981',
+            isDefault: false
+        },
+        {
+            id: 'v3',
+            brand: '小鹏',
+            model: 'P7',
+            plate: '粤C·34567',
+            color: '星河灰',
+            colorHex: '#9ca3af',
+            isDefault: false
+        }
+    ];
+
+    let deleteTargetId = null;
+    let editingId = null;
+
+    // ======== 渲染车辆列表 ========
+    function renderVehicles() {
+        const container = document.getElementById('vehicleList');
+        if (vehicles.length === 0) {
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center pt-20 pb-10">
+                    <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                        <iconify-icon class="text-5xl text-gray-300" icon="mdi:car-off"></iconify-icon>
+                    </div>
+                    <p class="text-sm font-bold text-gray-400 mb-1">暂无车辆</p>
+                    <p class="text-xs text-gray-300">点击右上角"添加"绑定您的爱车</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        vehicles.forEach((v, index) => {
+            const defaultBadge = v.isDefault
+                ? '<span class="bg-emerald-50 text-emerald-500 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">默认</span>'
+                : '';
+
+            const setDefaultBtn = v.isDefault
+                ? '<span class="text-xs text-gray-300 font-medium">当前默认</span>'
+                : `<button class="action-btn text-xs font-bold text-emerald-500 tap-highlight" onclick="setDefaultVehicle('${v.id}')">设为默认</button>`;
+
+            html += `
+                <div class="vehicle-card bg-white rounded-[24px] p-5 shadow-sm border border-gray-50 relative overflow-hidden">
+                    <!-- 顶部：品牌+默认标签+箭头 -->
+                    <div class="flex items-center gap-2 mb-3">
+                        <h3 class="text-base font-black text-gray-800">${v.brand} ${v.model}</h3>
+                        ${defaultBadge}
+                        <button class="ml-auto w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center shrink-0 tap-highlight" onclick="editVehicle('${v.id}')">
+                            <iconify-icon class="text-gray-400" icon="mdi:chevron-right"></iconify-icon>
+                        </button>
+                    </div>
+
+                    <!-- 车牌 + 颜色 -->
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm font-bold text-gray-700 tracking-wider">${v.plate}</span>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded font-bold">绿</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="color-dot" style="background:${v.colorHex};"></span>
+                            <span class="text-xs text-gray-500">${v.color}</span>
+                        </div>
+                    </div>
+
+                    <!-- 车辆图片占位 -->
+                    <div class="w-full h-[100px] rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center mb-4 overflow-hidden">
+                        <div class="flex flex-col items-center gap-1 opacity-60">
+                            <iconify-icon class="text-4xl text-gray-300" icon="mdi:car-side"></iconify-icon>
+                            <span class="text-[10px] text-gray-300 font-medium">${v.brand} ${v.model}</span>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮行 -->
+                    <div class="flex items-center justify-between border-t border-gray-50 pt-3">
+                        ${setDefaultBtn}
+                        <button class="action-btn text-xs font-bold text-red-400 tap-highlight" onclick="openDeleteConfirm('${v.id}')">删除</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // ======== 底部 Sheet 控制 ========
+    function openAddSheet() {
+        document.getElementById('addSheetOverlay').classList.remove('pointer-events-none');
+        document.getElementById('overlayBg').classList.remove('pointer-events-none', 'opacity-0');
+        document.getElementById('overlayBg').classList.add('opacity-100');
+        document.getElementById('addSheet').classList.add('open');
+        // 重置表单
+        document.getElementById('brandSelect').value = '';
+        document.getElementById('modelInput').value = '';
+        document.getElementById('plateInput').value = '';
+        const radios = document.querySelectorAll('input[name="carColor"]');
+        radios.forEach(r => r.checked = false);
+        editingId = null;
+    }
+
+    function closeAddSheet() {
+        document.getElementById('overlayBg').classList.remove('opacity-100');
+        document.getElementById('overlayBg').classList.add('opacity-0');
+        document.getElementById('addSheet').classList.remove('open');
+        setTimeout(() => {
+            document.getElementById('addSheetOverlay').classList.add('pointer-events-none');
+            document.getElementById('overlayBg').classList.add('pointer-events-none');
+        }, 350);
+    }
+
+    // ======== 编辑车辆 ========
+    function editVehicle(id) {
+        const v = vehicles.find(x => x.id === id);
+        if (!v) return;
+        editingId = id;
+        document.getElementById('brandSelect').value = v.brand;
+        document.getElementById('modelInput').value = v.model;
+        document.getElementById('plateInput').value = v.plate;
+        const radios = document.querySelectorAll('input[name="carColor"]');
+        radios.forEach(r => {
+            if (r.value === v.color) r.checked = true;
+        });
+        document.getElementById('addSheetOverlay').classList.remove('pointer-events-none');
+        document.getElementById('overlayBg').classList.remove('pointer-events-none', 'opacity-0');
+        document.getElementById('overlayBg').classList.add('opacity-100');
+        document.getElementById('addSheet').classList.add('open');
+        // 修改弹窗标题
+        const sheetTitle = document.querySelector('#addSheet h2');
+        const sheetSubtitle = document.querySelector('#addSheet p');
+        sheetTitle.textContent = '编辑车辆';
+        sheetSubtitle.textContent = '修改您的车辆信息';
+        const btn = document.querySelector('#addSheet .bg-emerald-500');
+        btn.textContent = '确认修改';
+    }
+
+    // ======== 确认添加/修改 ========
+    function confirmAddVehicle() {
+        const brand = document.getElementById('brandSelect').value;
+        const model = document.getElementById('modelInput').value.trim();
+        const plate = document.getElementById('plateInput').value.trim().toUpperCase();
+        let color = '';
+        const radios = document.querySelectorAll('input[name="carColor"]');
+        radios.forEach(r => { if (r.checked) color = r.value; });
+
+        if (!brand || !model || !plate || !color) {
+            showToast('请完整填写车辆信息');
+            return;
+        }
+
+        const colorMap = {
+            '珍珠白': '#f5f5f0',
+            '星河灰': '#9ca3af',
+            '极光绿': '#10B981',
+            '深空黑': '#1f2937',
+            '中国红': '#ef4444',
+            '极光蓝': '#3b82f6'
+        };
+
+        if (editingId) {
+            // 编辑模式
+            const idx = vehicles.findIndex(x => x.id === editingId);
+            if (idx > -1) {
+                vehicles[idx].brand = brand;
+                vehicles[idx].model = model;
+                vehicles[idx].plate = plate;
+                vehicles[idx].color = color;
+                vehicles[idx].colorHex = colorMap[color] || '#9ca3af';
+            }
+            showToast('车辆信息已更新');
+            editingId = null;
+        } else {
+            // 新增模式
+            const newVehicle = {
+                id: 'v' + Date.now(),
+                brand: brand,
+                model: model,
+                plate: plate,
+                color: color,
+                colorHex: colorMap[color] || '#9ca3af',
+                isDefault: vehicles.length === 0 // 第一辆车自动设为默认
+            };
+            vehicles.push(newVehicle);
+            showToast('车辆添加成功');
+        }
+
+        closeAddSheet();
+        // 重置弹窗标题
+        const sheetTitle = document.querySelector('#addSheet h2');
+        const sheetSubtitle = document.querySelector('#addSheet p');
+        sheetTitle.textContent = '添加车辆';
+        sheetSubtitle.textContent = '请填写您的车辆信息';
+        const btn = document.querySelector('#addSheet .bg-emerald-500');
+        btn.textContent = '确认添加';
+
+        renderVehicles();
+    }
+
+    // ======== 设为默认 ========
+    function setDefaultVehicle(id) {
+        vehicles.forEach(v => v.isDefault = (v.id === id));
+        renderVehicles();
+        const v = vehicles.find(x => x.id === id);
+        showToast(`已将 ${v.brand} ${v.model} 设为默认车辆`);
+    }
+
+    // ======== 删除确认 ========
+    function openDeleteConfirm(id) {
+        deleteTargetId = id;
+        const v = vehicles.find(x => x.id === id);
+        document.getElementById('deleteVehicleName').textContent = `确定要删除 ${v.brand} ${v.model} (${v.plate}) 吗？`;
+        document.getElementById('deleteConfirm').classList.remove('hidden');
+    }
+
+    function closeDeleteConfirm() {
+        document.getElementById('deleteConfirm').classList.add('hidden');
+        deleteTargetId = null;
+    }
+
+    function doDeleteVehicle() {
+        if (!deleteTargetId) return;
+        vehicles = vehicles.filter(v => v.id !== deleteTargetId);
+        // 如果删除了默认车辆，将第一辆设为默认
+        if (vehicles.length > 0 && !vehicles.some(v => v.isDefault)) {
+            vehicles[0].isDefault = true;
+        }
+        closeDeleteConfirm();
+        renderVehicles();
+        showToast('车辆已删除');
+    }
+
+    // ======== Toast ========
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ======== 初始化 ========
+    renderVehicles();
+</script>
+</body>
+</html>

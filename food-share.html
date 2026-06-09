@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>绿动充 - 美食分享</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.3.4.3.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.1.0.7.js"></script>
+<style>
+        /* 轮播平滑过渡 */
+        .carousel-track { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        /* 点击态 */
+        .tap-active:active { transform: scale(0.96); }
+        /* Toast */
+        .toast-tip {
+            animation: toastFadeIn 0.3s ease, toastFadeOut 0.3s ease 1.7s forwards;
+        }
+        @keyframes toastFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes toastFadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+        /* 隐藏滚动条 */
+        .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        /* 输入框 */
+        .comment-input::placeholder { color: #9CA3AF; }
+        /* 发送按钮点击态 */
+        .send-btn:active { transform: scale(0.92); }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-start justify-center min-h-screen">
+<div class="w-[375px] bg-white min-h-screen mx-auto relative shadow-2xl">
+<!-- 顶部导航栏 -->
+<div class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-50 px-4 pt-12 pb-3 flex items-center justify-between">
+<a class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center tap-active" href="lifestyle.html">
+<iconify-icon class="text-xl text-gray-700" icon="mdi:arrow-left"></iconify-icon>
+</a>
+<span class="text-base font-bold text-gray-800">美食分享</span>
+<button class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center tap-active" onclick="showShareToast()">
+<iconify-icon class="text-xl text-gray-700" icon="mdi:share-variant"></iconify-icon>
+</button>
+</div>
+<!-- 可滚动内容区域 -->
+<div class="px-4 pb-6 space-y-5">
+<!-- 用户信息区 -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-500 flex items-center justify-center text-white text-sm font-bold shrink-0">吃</div>
+<div>
+<p class="text-sm font-bold text-gray-800">吃货小C</p>
+<p class="text-[10px] text-gray-400">10分钟前 · 美食探店</p>
+</div>
+</div>
+<button class="text-xs font-bold px-4 py-1.5 rounded-full border border-emerald-500 text-emerald-500 tap-active" id="followBtn" onclick="toggleFollow()">+ 关注</button>
+</div>
+<!-- 美食图片轮播 -->
+<div class="relative rounded-2xl overflow-hidden" id="carouselContainer">
+<div class="flex carousel-track" id="carouselTrack">
+<!-- 第1张：甜品特写 -->
+<div class="w-full shrink-0 h-64 flex items-center justify-center" style="background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);">
+<span class="text-7xl">🍰</span>
+</div>
+<!-- 第2张：饮品展示 -->
+<div class="w-full shrink-0 h-64 flex items-center justify-center" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+<span class="text-7xl">🥤</span>
+</div>
+<!-- 第3张：环境氛围 -->
+<div class="w-full shrink-0 h-64 flex items-center justify-center" style="background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);">
+<span class="text-7xl">🍽️</span>
+</div>
+</div>
+<!-- 左右切换按钮 -->
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/30 backdrop-blur flex items-center justify-center text-white tap-active" onclick="prevSlide()">
+<iconify-icon class="text-lg" icon="mdi:chevron-left"></iconify-icon>
+</button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/30 backdrop-blur flex items-center justify-center text-white tap-active" onclick="nextSlide()">
+<iconify-icon class="text-lg" icon="mdi:chevron-right"></iconify-icon>
+</button>
+<!-- 小圆点指示器 -->
+<div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+<div class="w-2 h-2 rounded-full bg-white dot active" data-index="0"></div>
+<div class="w-2 h-2 rounded-full bg-white/50 dot" data-index="1"></div>
+<div class="w-2 h-2 rounded-full bg-white/50 dot" data-index="2"></div>
+</div>
+<!-- 图片计数 -->
+<div class="absolute top-3 right-3 bg-black/40 backdrop-blur text-white text-[10px] font-bold px-2 py-0.5 rounded-full" id="slideCounter">1/3</div>
+</div>
+<!-- 内容详情区 -->
+<div>
+<h2 class="text-lg font-black text-gray-800 mb-2 leading-snug">发现一家隐藏的日式甜品店🍰</h2>
+<div class="flex items-center gap-3 mb-3">
+<div class="flex items-center gap-1">
+<span class="text-amber-400 text-sm">⭐</span>
+<span class="text-sm font-bold text-gray-800">4.8</span>
+<span class="text-xs text-gray-400">分</span>
+</div>
+<span class="text-gray-300 text-xs">|</span>
+<div class="text-xs text-gray-500">
+<span class="text-sm font-bold text-gray-800">¥128</span>
+<span class="text-gray-400">/人</span>
+</div>
+</div>
+<p class="text-sm text-gray-600 leading-relaxed mb-3">
+藏在三里屯太古里深处的一家日式甜品店，店面不大但装修非常精致，木质色调搭配暖黄灯光，给人一种温馨治愈的感觉。去的时候是工作日下午，人不多，安静得只能听到爵士音乐和勺子的碰撞声，整个人都放松下来了。
+</p>
+<p class="text-sm text-gray-600 leading-relaxed mb-3">
+强烈推荐招牌抹茶千层，层层叠叠的饼皮夹着细腻的抹茶奶油，入口即化，茶香浓郁却不会太甜腻。搭配一杯手冲抹茶拿铁，简直是下午茶的灵魂搭配。他家还有限定的樱花季甜品，颜值超高，特别适合拍照打卡！
+</p>
+<p class="text-sm text-gray-600 leading-relaxed mb-4">
+服务也很贴心，店员会耐心介绍每款甜品的特色和搭配建议。总体来说是一家值得N刷的宝藏小店，甜品控来三里屯一定要试试！
+</p>
+<div class="flex items-center gap-2 text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-2.5">
+<iconify-icon class="text-emerald-500 shrink-0" icon="mdi:map-marker"></iconify-icon>
+<span>📍 三里屯 · 太古里南区 B1-23（HM对面巷子内）</span>
+</div>
+</div>
+<!-- 互动区 -->
+<div class="flex items-center justify-around py-3 border-t border-b border-gray-100">
+<button class="flex flex-col items-center gap-1 py-1 tap-active" onclick="toggleLike(this)">
+<iconify-icon class="text-2xl text-gray-400" icon="mdi:heart-outline"></iconify-icon>
+<span class="text-xs text-gray-400 like-count">128</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 tap-active" onclick="scrollToComments()">
+<iconify-icon class="text-2xl text-gray-400" icon="mdi:chat-outline"></iconify-icon>
+<span class="text-xs text-gray-400">23</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 tap-active" onclick="toggleBookmark(this)">
+<iconify-icon class="text-2xl text-gray-400" icon="mdi:bookmark-outline"></iconify-icon>
+<span class="text-xs text-gray-400">收藏</span>
+</button>
+</div>
+<!-- 评论区 -->
+<div id="commentsSection">
+<h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+最新评论
+<span class="text-xs text-gray-400 font-normal">(4条)</span>
+</h3>
+<!-- 评论 1 -->
+<div class="flex gap-3 mb-4">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center text-white text-xs font-bold shrink-0">甜</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-0.5">
+<span class="text-xs font-bold text-gray-800">甜食爱好者</span>
+<span class="text-[10px] text-gray-400">5分钟前</span>
+</div>
+<p class="text-xs text-gray-600 leading-relaxed">这家真的超好吃！抹茶千层是我在北京吃过最好吃的，强烈推荐～</p>
+<button class="text-[10px] text-emerald-500 font-bold mt-1 tap-active">回复</button>
+</div>
+</div>
+<!-- 评论 2 -->
+<div class="flex gap-3 mb-4">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-300 to-blue-500 flex items-center justify-center text-white text-xs font-bold shrink-0">小</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-0.5">
+<span class="text-xs font-bold text-gray-800">小确幸</span>
+<span class="text-[10px] text-gray-400">15分钟前</span>
+</div>
+<p class="text-xs text-gray-600 leading-relaxed">周末去排队了吗？大概要等多久呀？想带朋友去～</p>
+<button class="text-[10px] text-emerald-500 font-bold mt-1 tap-active">回复</button>
+</div>
+</div>
+<!-- 评论 3 -->
+<div class="flex gap-3 mb-4">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-300 to-pink-500 flex items-center justify-center text-white text-xs font-bold shrink-0">探</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-0.5">
+<span class="text-xs font-bold text-gray-800">探店达人</span>
+<span class="text-[10px] text-gray-400">1小时前</span>
+</div>
+<p class="text-xs text-gray-600 leading-relaxed">照片拍得好棒！求问用的是什么滤镜，拍甜品好有质感📷</p>
+<button class="text-[10px] text-emerald-500 font-bold mt-1 tap-active">回复</button>
+</div>
+</div>
+<!-- 评论 4 -->
+<div class="flex gap-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-300 to-teal-500 flex items-center justify-center text-white text-xs font-bold shrink-0">吃</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-0.5">
+<span class="text-xs font-bold text-gray-800">吃货小C</span>
+<span class="text-[10px] text-emerald-500 font-bold">作者</span>
+<span class="text-[10px] text-gray-400">38分钟前</span>
+</div>
+<p class="text-xs text-gray-600 leading-relaxed">谢谢大家喜欢！周末建议早点去，开门前到基本不用排队哦～滤镜用的原相机+稍微调了下亮度☺️</p>
+<button class="text-[10px] text-emerald-500 font-bold mt-1 tap-active">回复</button>
+</div>
+</div>
+</div>
+<!-- 相关推荐 -->
+<div>
+<h3 class="font-bold text-gray-800 mb-3">更多推荐</h3>
+<div class="flex gap-3 overflow-x-auto pb-1 scrollbar-hide" style="-webkit-overflow-scrolling: touch;">
+<!-- 推荐卡片 1 -->
+<div class="w-36 shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden tap-active" onclick="window.location.href='food-share.html'">
+<div class="h-20 flex items-center justify-center" style="background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);">
+<span class="text-3xl">🥑</span>
+</div>
+<div class="p-2.5">
+<p class="text-xs font-bold text-gray-800 truncate">这家Brunch真的绝了🥑</p>
+<p class="text-[10px] text-gray-400 mt-0.5">美食猎人 · 2小时前</p>
+</div>
+</div>
+<!-- 推荐卡片 2 -->
+<div class="w-36 shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden tap-active" onclick="window.location.href='food-share.html'">
+<div class="h-20 flex items-center justify-center" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">
+<span class="text-3xl">☕</span>
+</div>
+<div class="p-2.5">
+<p class="text-xs font-bold text-gray-800 truncate">隐藏的宝藏咖啡馆☕</p>
+<p class="text-[10px] text-gray-400 mt-0.5">咖灰控 · 3小时前</p>
+</div>
+</div>
+<!-- 推荐卡片 3 -->
+<div class="w-36 shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden tap-active" onclick="window.location.href='food-share.html'">
+<div class="h-20 flex items-center justify-center" style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+<span class="text-3xl">🏮</span>
+</div>
+<div class="p-2.5">
+<p class="text-xs font-bold text-gray-800 truncate">深夜食堂居酒屋🏮</p>
+<p class="text-[10px] text-gray-400 mt-0.5">夜猫子 · 昨天</p>
+</div>
+</div>
+</div>
+</div>
+<!-- 底部留白 -->
+<div class="h-4"></div>
+</div>
+<!-- 底部固定评论输入框 -->
+<div class="sticky bottom-0 bg-white border-t border-gray-100 px-4 py-3 flex items-center gap-3 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+<div class="flex-1 bg-gray-50 rounded-full px-4 py-2.5">
+<input class="w-full bg-transparent outline-none text-xs text-gray-700 comment-input" placeholder="写下你的评论..." type="text"/>
+</div>
+<button class="bg-emerald-500 text-white text-xs font-bold px-5 py-2.5 rounded-full shrink-0 send-btn tap-active">发送</button>
+</div>
+</div>
+<script>
+        // ===== 轮播功能 =====
+        var currentSlide = 0;
+        var totalSlides = 3;
+        var track = document.getElementById('carouselTrack');
+        var dots = document.querySelectorAll('.dot');
+        var counter = document.getElementById('slideCounter');
+
+        function updateCarousel() {
+            track.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+            dots.forEach(function(dot, i) {
+                if (i === currentSlide) {
+                    dot.classList.remove('bg-white/50');
+                    dot.classList.add('bg-white', 'active');
+                } else {
+                    dot.classList.remove('bg-white', 'active');
+                    dot.classList.add('bg-white/50');
+                }
+            });
+            counter.textContent = (currentSlide + 1) + '/3';
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        // 触摸滑动
+        (function() {
+            var container = document.getElementById('carouselContainer');
+            var startX = 0;
+            var startY = 0;
+            var isSwiping = false;
+
+            container.addEventListener('touchstart', function(e) {
+                startX = e.changedTouches[0].screenX;
+                startY = e.changedTouches[0].screenY;
+                isSwiping = false;
+            });
+
+            container.addEventListener('touchmove', function(e) {
+                var diffX = Math.abs(e.changedTouches[0].screenX - startX);
+                var diffY = Math.abs(e.changedTouches[0].screenY - startY);
+                if (diffX > 10 || diffY > 10) {
+                    isSwiping = true;
+                }
+            });
+
+            container.addEventListener('touchend', function(e) {
+                if (!isSwiping) return;
+                var endX = e.changedTouches[0].screenX;
+                var diff = startX - endX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) {
+                        nextSlide();
+                    } else {
+                        prevSlide();
+                    }
+                }
+            });
+        })();
+
+        // ===== 点赞切换 =====
+        function toggleLike(btn) {
+            var icon = btn.querySelector('iconify-icon');
+            var countSpan = btn.querySelector('.like-count');
+            var count = parseInt(countSpan.textContent);
+            if (icon.getAttribute('icon') === 'mdi:heart-outline') {
+                icon.setAttribute('icon', 'mdi:heart');
+                icon.classList.remove('text-gray-400');
+                icon.classList.add('text-red-500');
+                count++;
+            } else {
+                icon.setAttribute('icon', 'mdi:heart-outline');
+                icon.classList.remove('text-red-500');
+                icon.classList.add('text-gray-400');
+                count--;
+            }
+            countSpan.textContent = count;
+        }
+
+        // ===== 收藏切换 =====
+        function toggleBookmark(btn) {
+            var icon = btn.querySelector('iconify-icon');
+            if (icon.getAttribute('icon') === 'mdi:bookmark-outline') {
+                icon.setAttribute('icon', 'mdi:bookmark');
+                icon.classList.remove('text-gray-400');
+                icon.classList.add('text-emerald-500');
+            } else {
+                icon.setAttribute('icon', 'mdi:bookmark-outline');
+                icon.classList.remove('text-emerald-500');
+                icon.classList.add('text-gray-400');
+            }
+        }
+
+        // ===== 关注切换 =====
+        var isFollowed = false;
+        function toggleFollow() {
+            var btn = document.getElementById('followBtn');
+            isFollowed = !isFollowed;
+            if (isFollowed) {
+                btn.textContent = '已关注';
+                btn.classList.remove('border-emerald-500', 'text-emerald-500');
+                btn.classList.add('bg-emerald-500', 'text-white');
+            } else {
+                btn.textContent = '+ 关注';
+                btn.classList.remove('bg-emerald-500', 'text-white');
+                btn.classList.add('border-emerald-500', 'text-emerald-500');
+            }
+        }
+
+        // ===== 滚动到评论区 =====
+        function scrollToComments() {
+            var el = document.getElementById('commentsSection');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ===== 分享提示 =====
+        function showShareToast() {
+            var existing = document.getElementById('shareToast');
+            if (existing) return;
+            var toast = document.createElement('div');
+            toast.id = 'shareToast';
+            toast.className = 'toast-tip fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-gray-900 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-lg';
+            toast.textContent = '链接已复制，快去分享吧 ✨';
+            document.body.appendChild(toast);
+            setTimeout(function() {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
